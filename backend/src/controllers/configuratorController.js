@@ -12,13 +12,17 @@ export const calculateConfiguration = async (req, res) => {
       return res.status(400).json({ error: 'Car ID and modifications required' });
     }
 
+    if (typeof carId !== 'string' || carId.length > 100) {
+      return res.status(400).json({ error: 'Car ID is invalid' });
+    }
+
+    if (!Array.isArray(modifications) || modifications.length > 50) {
+      return res.status(400).json({ error: 'Modifications must be an array of up to 50 items' });
+    }
+
     const car = await getCarByIdFromStore(carId);
     if (!car) {
       return res.status(404).json({ error: 'Car not found' });
-    }
-
-    if (!Array.isArray(modifications)) {
-      return res.status(400).json({ error: 'Modifications must be an array' });
     }
 
     const requestedIds = modifications
