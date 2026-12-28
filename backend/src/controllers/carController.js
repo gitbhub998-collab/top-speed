@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { getCarsByBrand } from '../services/carApiService.js';
+import { sanitizeCarInput } from '../utils/carValidation.js';
 import { fileTypeFromBuffer } from 'file-type';
 import {
   getCars,
@@ -16,8 +17,29 @@ import {
 const IMAGE_DATA_URL_PATTERN = /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/;
 const MAX_CAR_IMAGE_BYTES = 2 * 1024 * 1024;
 
+const badRequest = (message) => {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+};
+
+// Non-data image values must be a site path or an http(s) URL.
+const assertSafeImageReference = (image) => {
+  if (image === null || image === undefined || image === '') return null;
+  if (typeof image !== 'string' || image.length > 2048) throw badRequest('Image reference is invalid');
+  if (image.startsWith('data:')) return image;
+  if (image.startsWith('/') && !image.startsWith('//')) return image;
+  try {
+    const url = new URL(image);
+    if (url.protocol === 'http:' || url.protocol === 'https:') return image;
+  } catch {
+    // fall through to the error below
+  }
+  throw badRequest('Image reference is invalid');
+};
+
 const persistCarImage = async (carId, image) => {
-  if (typeof image !== 'string' || !image.startsWith('data:')) return image || null;
+  if (typeof image !== 'string' || !image.startsWith('data:')) return assertSafeImageReference(image);
   const match = image.match(IMAGE_DATA_URL_PATTERN);
   if (!match) {
     const error = new Error('Upload a PNG, JPEG, or WebP image');
@@ -80,9 +102,16 @@ export const getCarById = async (req, res) => {
 
 export const createCar = async (req, res) => {
   try {
-    const carId = req.body?.id || crypto.randomUUID();
-    const imageUrl = await persistCarImage(carId, req.body?.imageUrl);
-    const carData = { ...req.body, id: carId, imageUrl };
+    const { value, errors } = sanitizeCarInput(req.body);
+    if (errors.length > 0) {
+      return res.status(400).json({ error: errors.join('; ') });
+    }
+    if (req.body.id !== undefined && !(typeof req.body.id === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(req.body.id))) {
+      return res.status(400).json({ error: 'id is invalid' });
+    }
+    const carId = req.body.id || crypto.randomUUID();
+    const imageUrl = await persistCarImage(carId, req.body.imageUrl);
+    const carData = { ...value, id: carId, imageUrl };
     const car = await createCarInStore(carData);
     res.status(201).json(car);
   } catch (error) {
@@ -94,8 +123,14 @@ export const createCar = async (req, res) => {
 export const updateCar = async (req, res) => {
   try {
     const { id } = req.params;
-    const updates = { ...req.body };
-    if (Object.prototype.hasOwnProperty.call(req.body || {}, 'imageUrl')) {
+    const { value: updates, errors } = sanitizeCarInput(req.body, { partial: true });
+    if (errors.length > 0) {
+      return res.status(400).json({ error: errors.join('; ') });
+    }
+    if (Object.keys(updates).length === 0 && !Object.prototype.hasOwnProperty.call(req.body, 'imageUrl')) {
+      return res.status(400).json({ error: 'No valid car fields to update' });
+    }
+    if (Object.prototype.hasOwnProperty.call(req.body, 'imageUrl')) {
       updates.imageUrl = await persistCarImage(id, req.body.imageUrl);
     }
 
