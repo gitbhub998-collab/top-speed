@@ -6,6 +6,11 @@ import {
   validateModificationRequest,
 } from './serviceController.js';
 
+// The controller only reports "sent" when SMTP is configured. These are dummy test values;
+// the email sender is always injected, so no mail is sent.
+process.env.SMTP_USER = 'test-sender@example.com';
+process.env.SMTP_PASS = 'test-only-password';
+
 const validRequest = {
   clientName: 'Test Customer',
   phoneNumber: '01234567890',
