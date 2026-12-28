@@ -6,7 +6,7 @@ Status date: 2026-12-28. Branch work/overhaul-1, PR #1.
 
 - Seed file: backend/supabase/seed/cars-catalog.json. Checked by backend/scripts/load-cars-catalog.mjs (dry run only; no write mode yet) and backend/tests/carCatalogSeed.test.js. Nothing has been loaded into any database.
 - Cars in the seed so far: BYD 3 (Dolphin Surf, Sealion 6 EV, Sealion 6 DM-i). Real counts only; no padding.
-- Target: up to 20 cars per brand, 27 brands (see the brand list in the PR). Most brands are still not started.
+- Target: up to 20 cars per brand, 26 brands (see the brand list in the PR). Most brands are still not started.
 - Model year: the Egypt pages and the brochure do not print a model year. The seed uses 2026 (the Egypt launch year) and marks it "Confirm" per car.
 - Section choice: all three BYD cars are in "Electric/Hybrid" (powertrain-based section, our choice; not from a source).
 
