@@ -108,7 +108,7 @@ Admin Email: belalmohamedyousry@gmail.com
   drivetrain: Enum (RWD, FWD, AWD, 4WD),
   acceleration: Number,
   topSpeed: Number (required),
-  category: Enum (Sedan, SUV, Sports, Hatchback, Coupe, Truck),
+  category: Enum (Sedan, SUV, Hatchback, Sports, Electric/Hybrid, Luxury, Pickup; legacy Coupe and Truck map to Sports and Pickup),
   price: Number,
   description: String,
   imageUrl: String,
