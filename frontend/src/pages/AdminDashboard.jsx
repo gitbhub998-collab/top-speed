@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { isAdminUser } from '../utils/adminAccess';
+import { CAR_CATEGORIES, toCarCategory } from '../utils/carCategories';
 import { ModificationsManager } from '../components/ModificationsManager';
 
 const CAR_FIELD_DEFAULTS = {
@@ -35,7 +36,7 @@ const CAR_FIELD_DEFAULTS = {
   drivetrain: { label: 'Drivetrain', enabled: true, required: false },
   acceleration: { label: 'Acceleration', enabled: true, required: false },
   topSpeed: { label: 'Top Speed', enabled: true, required: false },
-  category: { label: 'Category', enabled: true, required: false },
+  category: { label: 'Section', enabled: true, required: true },
   price: { label: 'Price', enabled: true, required: false },
   description: { label: 'Description', enabled: true, required: false },
   images: { label: 'Images', enabled: true, required: false },
@@ -137,7 +138,8 @@ export const AdminDashboard = () => {
     }
   }, [fieldConfig]);
 
-  const isFieldEnabled = (fieldName) => editingCarId || fieldConfig[fieldName]?.enabled !== false;
+  // The section is always shown: the API rejects a car without one.
+  const isFieldEnabled = (fieldName) => fieldName === 'category' || editingCarId || fieldConfig[fieldName]?.enabled !== false;
   const isFieldRequired = (fieldName) => !editingCarId && isFieldEnabled(fieldName) && fieldConfig[fieldName]?.required;
   const isFormFieldRequired = (fieldName) =>
     BACKEND_REQUIRED_NUMERIC_FIELDS.has(fieldName) || isFieldRequired(fieldName);
@@ -319,7 +321,7 @@ export const AdminDashboard = () => {
       drivetrain: car.drivetrain ?? '',
       acceleration: car.acceleration ?? '',
       topSpeed: car.topSpeed ?? '',
-      category: car.category ?? '',
+      category: toCarCategory(car.category) ?? '',
       price: car.price ?? '',
       engine: {
         displacement: car.engine?.displacement ?? '',
@@ -776,7 +778,7 @@ export const AdminDashboard = () => {
                         {/* Category */}
                         <div hidden={!isFieldEnabled('category')}>
                           <label className="block text-sm font-semibold text-gray-300 mb-2">
-                            Category {isFieldRequired('category') && '*'}
+                            Section *
                           </label>
                           <select
                             value={formData.category}
@@ -784,15 +786,12 @@ export const AdminDashboard = () => {
                               setFormData({ ...formData, category: e.target.value })
                             }
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-red-600 focus:outline-none transition"
-                            required={isFieldRequired('category')}
+                            required
                           >
-                            <option value="">Not set</option>
-                            <option>Sedan</option>
-                            <option>SUV</option>
-                            <option>Sports</option>
-                            <option>Hatchback</option>
-                            <option>Coupe</option>
-                            <option>Truck</option>
+                            <option value="">Choose a section</option>
+                            {CAR_CATEGORIES.map((section) => (
+                              <option key={section} value={section}>{section}</option>
+                            ))}
                           </select>
                         </div>
 
