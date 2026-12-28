@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, CreditCard, Fuel, Gauge, ShieldCheck, Timer, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Footer } from '../components/Layout';
+import CarImage from '../components/CarImage';
 import { PageTransition } from '../components/Animations';
 import { carService, configuratorService } from '../services/api';
 
@@ -47,7 +48,7 @@ export const PurchasePage = () => {
           engineType: car.engine?.type || 'Unknown',
           cylinders: Number(car.engine?.cylinders || 0),
           drivetrain: car.drivetrain || 'Unknown',
-          imageUrl: car.imageUrl || '/images/cars/default.jpg',
+          imageUrl: car.imageUrl || null,
         });
       } catch (error) {
         if (isCurrent) setLoadError(error.response?.data?.error || 'Unable to load the secure order summary.');
@@ -92,15 +93,7 @@ export const PurchasePage = () => {
                 <span className="order-status"><Check size={13} /> Ready</span>
               </div>
               <div className="checkout-car-visual">
-                <img
-                  src={carData.imageUrl}
-                  alt={`${carData.brand} ${carData.model}`}
-                  onError={(event) => {
-                    event.currentTarget.hidden = true;
-                    event.currentTarget.parentElement.classList.add('checkout-car-visual--fallback');
-                  }}
-                />
-                <span className="checkout-image-fallback">Vehicle image unavailable</span>
+                <CarImage src={carData.imageUrl} brand={carData.brand} model={carData.model} priority className="h-full w-full object-cover" placeholderClassName="checkout-car-visual--placeholder" />
               </div>
               <div className="checkout-car-heading">
                 <div><span>{carData.brand} · {carData.year}</span><h3>{carData.model}</h3></div>

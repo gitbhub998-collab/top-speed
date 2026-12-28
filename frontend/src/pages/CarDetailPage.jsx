@@ -3,6 +3,7 @@ import { formatPrice, formatSpec, formatSeconds, toNumberOrNull } from '../utils
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { carService, configuratorService } from '../services/api';
 import { Footer } from '../components/Layout';
+import CarImage from '../components/CarImage';
 import { PageTransition } from '../components/Animations';
 import { ArrowLeft, BatteryCharging, Cog, Droplets, Gauge, Timer, Wrench, X, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -191,11 +192,11 @@ export const CarDetailPage = () => {
             <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="car-visual-panel">
               <div className="car-visual-grid" aria-hidden="true" />
               {car.imageUrl ? (
-                <button ref={imageTriggerRef} type="button" onClick={() => setIsImageOpen(true)} aria-label={`View ${car.brand} ${car.model} image`} className="car-image-trigger">
-                  <img src={car.imageUrl} alt={`${car.brand} ${car.model}`} className="car-detail-image" />
+                <button ref={imageTriggerRef} type="button" onClick={() => setIsImageOpen(true)} aria-label={`View ${car.brand} ${car.model} photo`} className="car-image-trigger">
+                  <CarImage src={car.imageUrl} brand={car.brand} model={car.model} priority className="car-detail-image" />
                 </button>
               ) : (
-                <Wrench className="car-image-fallback" aria-hidden="true" />
+                <CarImage brand={car.brand} model={car.model} placeholderClassName="car-image-fallback" />
               )}
             </motion.div>
 
@@ -219,7 +220,7 @@ export const CarDetailPage = () => {
           {isImageOpen && car.imageUrl && (
             <div role="dialog" aria-modal="true" aria-label={`${car.brand} ${car.model} image`} onClick={() => setIsImageOpen(false)} className="car-image-modal">
               <button ref={imageCloseRef} type="button" onClick={() => setIsImageOpen(false)} aria-label="Close image" className="car-image-close"><X size={20} /></button>
-              <img src={car.imageUrl} alt={`${car.brand} ${car.model}`} onClick={(event) => event.stopPropagation()} className="car-modal-image" />
+              <img src={car.imageUrl} alt={`${car.brand} ${car.model}`} width="1600" height="1000" decoding="async" onClick={(event) => event.stopPropagation()} className="car-modal-image" />
             </div>
           )}
 

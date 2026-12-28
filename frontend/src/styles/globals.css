@@ -829,6 +829,7 @@ code {
 .checkout-car-visual img { width: 100%; height: 100%; object-fit: cover; }
 .checkout-image-fallback { display: none; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .checkout-car-visual--fallback { display: flex; border: 1px dashed var(--line-strong); }
+.checkout-car-visual--placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; height: 100%; border: 1px dashed var(--line-strong); color: var(--muted); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .checkout-car-visual--fallback .checkout-image-fallback { display: flex; }
 .checkout-car-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.25rem 0 1rem; border-bottom: 1px solid var(--line); }
 .checkout-car-heading span:first-child { color: var(--blue); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }

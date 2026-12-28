@@ -3,6 +3,7 @@ import { carService } from '../services/api';
 import { AnimatedCard, PageTransition } from '../components/Animations';
 import { Header, Footer } from '../components/Layout';
 import { Zap, Gauge, Fuel, Wrench } from 'lucide-react';
+import CarImage from '../components/CarImage';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice, formatSpec, formatSeconds, textOrDash, toNumberOrNull } from '../utils/carFormat';
 
@@ -164,22 +165,12 @@ export const CarsPage = () => {
                     className="block group cursor-pointer h-full"
                   >
                     <div className="mb-4 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-gradient-to-br from-slate-800 to-slate-950 transition group-hover:brightness-110 sm:mb-5">
-                      {car.imageUrl ? (
-                        <img
-                          src={car.imageUrl}
-                          alt={`${car.brand} ${car.model}`}
-                          loading="lazy"
-                          decoding="async"
-                          width="800"
-                          height="500"
-                          className="w-full h-full object-cover group-hover:scale-105 transition"
-                        />
-                      ) : (
-                        <div className="text-center">
-                          <Wrench className="w-8 sm:w-10 md:w-12 h-8 sm:h-10 md:h-12 text-gray-600 mx-auto mb-1 sm:mb-2" />
-                          <p className="text-xs sm:text-sm text-gray-500">No image available</p>
-                        </div>
-                      )}
+                      <CarImage
+                        src={car.imageUrl}
+                        brand={car.brand}
+                        model={car.model}
+                        className="w-full h-full object-cover group-hover:scale-105 transition"
+                      />
                     </div>
                     <h3 className="mb-1 text-lg font-bold text-white transition group-hover:text-orange-200 sm:mb-2 sm:text-xl md:text-2xl">
                       {textOrDash(car.brand)} {textOrDash(car.model)}
