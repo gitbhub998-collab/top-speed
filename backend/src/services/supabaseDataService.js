@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { supabaseAdmin } from '../config/supabase.js';
+import { LEGACY_CATEGORY_MAP, toCarCategory } from '../utils/carCategories.js';
 
 const USERS_TABLE = 'users';
 const CARS_TABLE = 'cars';
@@ -50,7 +51,7 @@ export const normalizeCarRecord = (row, fallback = {}) => {
     drivetrain: mapped.drivetrain ?? fallback.drivetrain ?? null,
     acceleration: mapped.acceleration ?? fallback.acceleration ?? null,
     topSpeed: mapped.topSpeed ?? mapped.top_speed ?? fallback.topSpeed ?? null,
-    category: mapped.category ?? fallback.category ?? null,
+    category: toCarCategory(mapped.category ?? fallback.category),
     isVisible: mapped.isVisible ?? mapped.is_visible ?? fallback.isVisible ?? true,
     externalId: mapped.externalId ?? mapped.external_id ?? fallback.externalId ?? null,
     description: mapped.description ?? fallback.description ?? null,
@@ -542,21 +543,69 @@ export const deleteUser = async (id) => {
   }
 };
 
-export const getCars = async ({ brand, isVisible, includeHidden }) => {
-  let query = supabaseAdmin.from(CARS_TABLE).select('*');
+// Characters that would change the meaning of a PostgREST .or() filter.
+const sanitizeSearchTerm = (value) => String(value ?? '').replace(/[,()%*\\]/g, ' ').trim().slice(0, 100);
+
+// One page of cars plus the total that matches the filters (for paging UI).
+export const getCarsPage = async ({
+  brand,
+  category,
+  search,
+  sort = 'brand',
+  isVisible,
+  includeHidden,
+  limit = 100,
+  offset = 0,
+}) => {
+  let query = supabaseAdmin.from(CARS_TABLE).select('*', { count: 'exact' });
 
   if (brand) query = query.eq('brand', brand);
+  if (category) {
+    // Rows saved before the section list may still hold an old label.
+    const legacyLabels = Object.entries(LEGACY_CATEGORY_MAP)
+      .filter(([, section]) => section === category)
+      .map(([label]) => label);
+    query = query.in('category', [category, ...legacyLabels]);
+  }
+  const term = sanitizeSearchTerm(search);
+  if (term) query = query.or(`brand.ilike.%${term}%,model.ilike.%${term}%`);
   if (includeHidden !== 'true') {
     if (isVisible !== undefined) {
-      query = query.eq('is_visible', isVisible === 'true');
+      query = query.eq('is_visible', isVisible === 'true' || isVisible === true);
     } else {
       query = query.eq('is_visible', true);
     }
   }
 
-  const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
+  // Unknown values sort last whatever the direction, so cars without a price do not lead the list.
+  const SORT_ORDERS = {
+    brand: [['brand', true], ['model', true]],
+    'price-asc': [['price', true, false], ['brand', true]],
+    'price-desc': [['price', false, false], ['brand', true]],
+    'year-desc': [['year', false, false], ['brand', true]],
+    'hp-desc': [['horsepower', false, false], ['brand', true]],
+  };
+  let ordered = query;
+  for (const [column, ascending, nullsFirst] of SORT_ORDERS[sort] ?? SORT_ORDERS.brand) {
+    ordered = ordered.order(column, { ascending, nullsFirst: nullsFirst ?? false });
+  }
+  const { data, error, count } = await ordered
+    .order('id', { ascending: true })
+    .range(offset, offset + limit - 1);
   if (error) applyError(error);
-  return (data ?? []).map((row) => normalizeCarRecord(row));
+  return {
+    items: (data ?? []).map((row) => normalizeCarRecord(row)),
+    total: count ?? (data ?? []).length,
+  };
+};
+
+export const getCars = async (options) => (await getCarsPage(options)).items;
+
+// Distinct brands of visible cars, for the brand filter.
+export const getCarBrands = async () => {
+  const { data, error } = await supabaseAdmin.from(CARS_TABLE).select('brand').eq('is_visible', true).limit(5000);
+  if (error) applyError(error);
+  return [...new Set((data ?? []).map((row) => row.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 };
 
 export const getCarById = async (id, { includeHidden = false } = {}) => {

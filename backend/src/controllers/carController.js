@@ -1,9 +1,11 @@
 import crypto from 'node:crypto';
 import { getCarsByBrand } from '../services/carApiService.js';
 import { sanitizeCarInput } from '../utils/carValidation.js';
+import { isCarCategory } from '../utils/carCategories.js';
 import { fileTypeFromBuffer } from 'file-type';
 import {
-  getCars,
+  getCarsPage,
+  getCarBrands,
   getCarById as getCarByIdFromStore,
   createCar as createCarInStore,
   updateCar as updateCarInStore,
@@ -62,14 +64,47 @@ const persistCarImage = async (carId, image) => {
   return uploadCarImage(carId, buffer, expectedMime);
 };
 
+const MAX_PAGE_SIZE = 200;
+const CAR_SORTS = ['brand', 'price-asc', 'price-desc', 'year-desc', 'hp-desc'];
+const DEFAULT_PAGE_SIZE = 100;
+
+// Reads an optional whole number from the query string. Bad input is a 400, not a silent default.
+const readWholeNumber = (value, { fallback, min, max, name }) => {
+  if (value === undefined) return fallback;
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) throw badRequest(`${name} is invalid`);
+  const number = Number(value);
+  if (number < min || number > max) throw badRequest(`${name} is invalid`);
+  return number;
+};
+
 export const getAllCars = async (req, res) => {
   try {
-    const { brand, isVisible, includeHidden } = req.query;
+    const { brand, isVisible, includeHidden, category, q, limit, offset, sort } = req.query;
+    if (sort !== undefined && !CAR_SORTS.includes(sort)) {
+      return res.status(400).json({ error: 'sort is invalid' });
+    }
     if ((includeHidden === 'true' || isVisible === 'false') && req.user?.role !== 'admin') {
       return res.status(403).json({ error: 'Admin access required' });
     }
+    if (category !== undefined && category !== 'all' && !isCarCategory(category)) {
+      return res.status(400).json({ error: 'category is invalid' });
+    }
+    if (q !== undefined && typeof q !== 'string') {
+      return res.status(400).json({ error: 'q is invalid' });
+    }
+    const pageLimit = readWholeNumber(limit, { fallback: DEFAULT_PAGE_SIZE, min: 1, max: MAX_PAGE_SIZE, name: 'limit' });
+    const pageOffset = readWholeNumber(offset, { fallback: 0, min: 0, max: 100000, name: 'offset' });
 
-    const cars = await getCars({ brand, isVisible, includeHidden });
+    const { items: cars, total } = await getCarsPage({
+      brand,
+      isVisible,
+      includeHidden,
+      category: category === 'all' ? undefined : category,
+      search: q,
+      sort: sort ?? 'brand',
+      limit: pageLimit,
+      offset: pageOffset,
+    });
     const modifications = await getModifications({ activeOnly: true });
     const carsWithModifications = cars.map((car) => ({
       ...car,
@@ -77,10 +112,21 @@ export const getAllCars = async (req, res) => {
         modification.carId === car.id || modification.compatibleCarIds?.includes(car.id)
       )),
     }));
+    res.set('X-Total-Count', String(total));
     res.json(carsWithModifications);
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
     console.error('Error fetching cars:', error);
     res.status(500).json({ error: 'Failed to fetch cars from database' });
+  }
+};
+
+export const getCarBrandList = async (req, res) => {
+  try {
+    res.json(await getCarBrands());
+  } catch (error) {
+    console.error('Error fetching car brands:', error);
+    res.status(500).json({ error: 'Failed to fetch car brands' });
   }
 };
 
