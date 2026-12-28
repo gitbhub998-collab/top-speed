@@ -20,20 +20,22 @@ export const recommendCars = (cars, userPreferences) => {
       };
 
       const perfRange = performanceMap[performanceLevel];
-      if (car.horsepower >= perfRange.minHp && car.horsepower <= perfRange.maxHp) {
+      const hp = Number(car.horsepower);
+      const accel = Number(car.acceleration);
+      const topSpeed = Number(car.topSpeed);
+      // Unknown specs (null) score nothing: a missing value is not a match.
+      const hasHp = car.horsepower !== null && car.horsepower !== undefined && Number.isFinite(hp);
+      if (hasHp && hp >= perfRange.minHp && hp <= perfRange.maxHp) {
         score += 30;
         reasons.push('Perfect performance match');
-      } else if (
-        car.horsepower >= perfRange.minHp - 50 &&
-        car.horsepower <= perfRange.maxHp + 50
-      ) {
+      } else if (hasHp && hp >= perfRange.minHp - 50 && hp <= perfRange.maxHp + 50) {
         score += 15;
         reasons.push('Good performance match');
       }
 
       // Engine type preference
       if (engineType) {
-        if (car.fuelType.toLowerCase() === engineType.toLowerCase()) {
+        if (typeof car.fuelType === 'string' && car.fuelType.toLowerCase() === engineType.toLowerCase()) {
           score += 20;
           reasons.push(`Matches ${engineType} preference`);
         }
@@ -41,11 +43,11 @@ export const recommendCars = (cars, userPreferences) => {
 
       // Driving style scoring
       if (drivingStyle === 'performance') {
-        if (car.horsepower > 300) {
+        if (hasHp && hp > 300) {
           score += 20;
           reasons.push('Excellent for performance driving');
         }
-        if (car.acceleration < 7) {
+        if (Number.isFinite(accel) && car.acceleration !== null && accel < 7) {
           score += 15;
           reasons.push('Quick acceleration');
         }
@@ -53,14 +55,14 @@ export const recommendCars = (cars, userPreferences) => {
         score += 10;
         reasons.push('Great overall balance');
       } else if (drivingStyle === 'efficiency') {
-        if (car.fuelType === 'Hybrid' || car.fuelType === 'Electric') {
+        if (car.fuelType === 'Hybrid' || car.fuelType === 'Electric' || car.category === 'Electric/Hybrid') {
           score += 25;
           reasons.push('Excellent fuel efficiency');
         }
       }
 
       // Modification potential
-      if (modificationInterest === 'high' && car.horsepower < 400) {
+      if (modificationInterest === 'high' && hasHp && hp < 400) {
         score += 20;
         reasons.push('High modification potential');
       } else if (modificationInterest === 'medium') {
@@ -69,17 +71,17 @@ export const recommendCars = (cars, userPreferences) => {
       }
 
       // Top speed bonus
-      if (car.topSpeed > 250) {
+      if (Number.isFinite(topSpeed) && car.topSpeed !== null && topSpeed > 250) {
         score += 10;
         reasons.push('Impressive top speed');
       }
 
-      // Category bonus
+      // Section bonus (sections: see backend/src/utils/carCategories.js)
       const preferredCategories = {
-        performance: ['Sports', 'Coupe'],
-        luxury: ['Sedan', 'Coupe'],
-        efficiency: ['Hatchback', 'Sedan'],
-        adventure: ['SUV', 'Truck'],
+        performance: ['Sports'],
+        luxury: ['Sedan', 'Luxury'],
+        efficiency: ['Hatchback', 'Electric/Hybrid'],
+        adventure: ['SUV', 'Pickup'],
       };
 
       if (preferredCategories[drivingStyle]?.includes(car.category)) {

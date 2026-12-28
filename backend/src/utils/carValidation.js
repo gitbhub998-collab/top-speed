@@ -1,6 +1,9 @@
+import { isCarCategory } from './carCategories.js';
+
 // Validates and whitelists car input from the admin API.
 // Unknown fields are dropped, so clients cannot write arbitrary columns.
 // Missing optional specs stay null: we never invent a value for a car.
+// category is required on create and must be one of CAR_CATEGORIES.
 
 const MAX_TEXT = 200;
 const MAX_DESCRIPTION = 5000;
@@ -40,6 +43,14 @@ const toBoolean = (value) => {
 
 const currentMaxYear = () => new Date().getFullYear() + 2;
 
+// The category must be one of the seven catalog sections (exact match).
+const toCategory = (value) => {
+  if (isBlank(value)) return null;
+  if (typeof value !== 'string') return undefined;
+  const text = value.trim();
+  return isCarCategory(text) ? text : undefined;
+};
+
 // Field rules: name -> parser. `required` fields must be present on create.
 const RULES = {
   brand: { parse: (v) => toText(v), required: true, label: 'brand' },
@@ -51,7 +62,7 @@ const RULES = {
   topSpeed: { parse: (v) => toDecimal(v, { min: 0, max: 600 }), label: 'topSpeed' },
   fuelType: { parse: (v) => toText(v, { max: 50 }), label: 'fuelType' },
   drivetrain: { parse: (v) => toText(v, { max: 50 }), label: 'drivetrain' },
-  category: { parse: (v) => toText(v, { max: 50 }), label: 'category' },
+  category: { parse: (v) => toCategory(v), required: true, label: 'category' },
   price: { parse: (v) => toDecimal(v, { min: 0, max: MAX_PRICE }), label: 'price' },
   description: { parse: (v) => toText(v, { max: MAX_DESCRIPTION }), label: 'description' },
   externalId: { parse: (v) => toText(v, { max: MAX_TEXT }), label: 'externalId' },
