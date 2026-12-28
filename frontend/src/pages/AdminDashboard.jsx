@@ -28,14 +28,14 @@ const CAR_FIELD_DEFAULTS = {
   brand: { label: 'Brand', enabled: true, required: true },
   model: { label: 'Model', enabled: true, required: true },
   year: { label: 'Year', enabled: true, required: true },
-  engine: { label: 'Engine', enabled: true, required: true },
-  horsepower: { label: 'Horsepower', enabled: true, required: true },
-  torque: { label: 'Torque', enabled: true, required: true },
-  fuelType: { label: 'Fuel Type', enabled: true, required: true },
-  drivetrain: { label: 'Drivetrain', enabled: true, required: true },
-  acceleration: { label: 'Acceleration', enabled: true, required: true },
-  topSpeed: { label: 'Top Speed', enabled: true, required: true },
-  category: { label: 'Category', enabled: true, required: true },
+  engine: { label: 'Engine', enabled: true, required: false },
+  horsepower: { label: 'Horsepower', enabled: true, required: false },
+  torque: { label: 'Torque', enabled: true, required: false },
+  fuelType: { label: 'Fuel Type', enabled: true, required: false },
+  drivetrain: { label: 'Drivetrain', enabled: true, required: false },
+  acceleration: { label: 'Acceleration', enabled: true, required: false },
+  topSpeed: { label: 'Top Speed', enabled: true, required: false },
+  category: { label: 'Category', enabled: true, required: false },
   price: { label: 'Price', enabled: true, required: false },
   description: { label: 'Description', enabled: true, required: false },
   images: { label: 'Images', enabled: true, required: false },
@@ -44,11 +44,11 @@ const CAR_FIELD_DEFAULTS = {
 const FIELD_CONFIG_STORAGE_KEY = 'top-speed-admin-car-fields';
 const BACKEND_REQUIRED_NUMERIC_FIELDS = new Set([
   'year',
-  'horsepower',
-  'torque',
-  'topSpeed',
-  'engine',
 ]);
+
+// Turns an input value into a number, or keeps it blank when empty.
+// Blank specs are saved as unknown (null) instead of a made-up number.
+const parseNumberInput = (value, parse = parseInt) => (value === '' ? '' : parse(value));
 
 export const AdminDashboard = () => {
   const { user } = useAuth();
@@ -96,20 +96,20 @@ export const AdminDashboard = () => {
     brand: '',
     model: '',
     year: new Date().getFullYear(),
-    horsepower: 0,
-    torque: 0,
-    fuelType: 'Petrol',
-    drivetrain: 'RWD',
-    acceleration: 10,
-    topSpeed: 200,
-    category: 'Sedan',
-    price: 0,
+    horsepower: '',
+    torque: '',
+    fuelType: '',
+    drivetrain: '',
+    acceleration: '',
+    topSpeed: '',
+    category: '',
+    price: '',
     description: '',
     imageUrl: '',
     engine: {
-      displacement: 0,
-      cylinders: 0,
-      type: 'V6',
+      displacement: '',
+      cylinders: '',
+      type: '',
     },
     isVisible: true,
   });
@@ -254,20 +254,20 @@ export const AdminDashboard = () => {
       brand: '',
       model: '',
       year: new Date().getFullYear(),
-      horsepower: 0,
-      torque: 0,
-      fuelType: 'Petrol',
-      drivetrain: 'RWD',
-      acceleration: 10,
-      topSpeed: 200,
-      category: 'Sedan',
-      price: 0,
+      horsepower: '',
+      torque: '',
+      fuelType: '',
+      drivetrain: '',
+      acceleration: '',
+      topSpeed: '',
+      category: '',
+      price: '',
       description: '',
       imageUrl: '',
       engine: {
-        displacement: 0,
-        cylinders: 0,
-        type: 'V6',
+        displacement: '',
+        cylinders: '',
+        type: '',
       },
       isVisible: true,
     });
@@ -313,11 +313,18 @@ export const AdminDashboard = () => {
   const handleEditCar = (car) => {
     setFormData({
       ...car,
+      horsepower: car.horsepower ?? '',
+      torque: car.torque ?? '',
+      fuelType: car.fuelType ?? '',
+      drivetrain: car.drivetrain ?? '',
+      acceleration: car.acceleration ?? '',
+      topSpeed: car.topSpeed ?? '',
+      category: car.category ?? '',
+      price: car.price ?? '',
       engine: {
-        displacement: 0,
-        cylinders: 0,
-        type: 'V6',
-        ...car.engine,
+        displacement: car.engine?.displacement ?? '',
+        cylinders: car.engine?.cylinders ?? '',
+        type: car.engine?.type ?? '',
       },
     });
     setEditingCarId(car._id);
@@ -625,7 +632,7 @@ export const AdminDashboard = () => {
                             placeholder="2024"
                             value={formData.year}
                             onChange={(e) =>
-                              setFormData({ ...formData, year: parseInt(e.target.value) })
+                              setFormData({ ...formData, year: parseNumberInput(e.target.value) })
                             }
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-600 focus:outline-none transition"
                             required={isFormFieldRequired('year')}
@@ -642,7 +649,7 @@ export const AdminDashboard = () => {
                             placeholder="0"
                             value={formData.price}
                             onChange={(e) =>
-                              setFormData({ ...formData, price: parseInt(e.target.value) })
+                              setFormData({ ...formData, price: parseNumberInput(e.target.value, parseFloat) })
                             }
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-600 focus:outline-none transition"
                             required={isFieldRequired('price')}
@@ -661,7 +668,7 @@ export const AdminDashboard = () => {
                             onChange={(e) =>
                               setFormData({
                                 ...formData,
-                                horsepower: parseInt(e.target.value),
+                                horsepower: parseNumberInput(e.target.value),
                               })
                             }
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-600 focus:outline-none transition"
@@ -679,7 +686,7 @@ export const AdminDashboard = () => {
                             placeholder="500"
                             value={formData.torque}
                             onChange={(e) =>
-                              setFormData({ ...formData, torque: parseInt(e.target.value) })
+                              setFormData({ ...formData, torque: parseNumberInput(e.target.value) })
                             }
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-600 focus:outline-none transition"
                             required={isFormFieldRequired('torque')}
@@ -699,7 +706,7 @@ export const AdminDashboard = () => {
                             onChange={(e) =>
                               setFormData({
                                 ...formData,
-                                acceleration: parseFloat(e.target.value),
+                                acceleration: parseNumberInput(e.target.value, parseFloat),
                               })
                             }
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-600 focus:outline-none transition"
@@ -717,7 +724,7 @@ export const AdminDashboard = () => {
                             placeholder="250"
                             value={formData.topSpeed}
                             onChange={(e) =>
-                              setFormData({ ...formData, topSpeed: parseInt(e.target.value) })
+                              setFormData({ ...formData, topSpeed: parseNumberInput(e.target.value) })
                             }
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-red-600 focus:outline-none transition"
                             required={isFormFieldRequired('topSpeed')}
@@ -737,6 +744,7 @@ export const AdminDashboard = () => {
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-red-600 focus:outline-none transition"
                             required={isFieldRequired('fuelType')}
                           >
+                            <option value="">Not set</option>
                             <option>Petrol</option>
                             <option>Diesel</option>
                             <option>Hybrid</option>
@@ -757,6 +765,7 @@ export const AdminDashboard = () => {
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-red-600 focus:outline-none transition"
                             required={isFieldRequired('drivetrain')}
                           >
+                            <option value="">Not set</option>
                             <option>RWD</option>
                             <option>FWD</option>
                             <option>AWD</option>
@@ -777,6 +786,7 @@ export const AdminDashboard = () => {
                             className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-red-600 focus:outline-none transition"
                             required={isFieldRequired('category')}
                           >
+                            <option value="">Not set</option>
                             <option>Sedan</option>
                             <option>SUV</option>
                             <option>Sports</option>
@@ -800,7 +810,7 @@ export const AdminDashboard = () => {
                                 ...formData,
                                 engine: {
                                   ...formData.engine,
-                                  displacement: parseInt(e.target.value),
+                                  displacement: parseNumberInput(e.target.value, parseFloat),
                                 },
                               })
                             }
@@ -823,7 +833,7 @@ export const AdminDashboard = () => {
                                 ...formData,
                                 engine: {
                                   ...formData.engine,
-                                  cylinders: parseInt(e.target.value),
+                                  cylinders: parseNumberInput(e.target.value),
                                 },
                               })
                             }
