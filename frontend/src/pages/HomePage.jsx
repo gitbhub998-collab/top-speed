@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { carService } from '../services/api';
 import { AnimatedCard, AnimatedContainer, PageTransition } from '../components/Animations';
 import { Footer } from '../components/Layout';
-import { Wrench } from 'lucide-react';
+import CarImage from '../components/CarImage';
+import { formatSpec } from '../utils/carFormat';
 
 export const HomePage = () => {
   const [featuredCars, setFeaturedCars] = useState([]);
@@ -156,15 +157,12 @@ export const HomePage = () => {
               {featuredCars.map((car, idx) => (
                 <AnimatedCard key={car._id} delay={idx * 0.1}>
                   <div className="mb-5 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-gradient-to-br from-slate-800 to-slate-950">
-                    {car.imageUrl ? (
-                      <img
-                        src={car.imageUrl}
-                        alt={`${car.brand} ${car.model}`}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <Wrench className="w-12 h-12 text-gray-600" />
-                    )}
+                    <CarImage
+                      src={car.imageUrl}
+                      brand={car.brand}
+                      model={car.model}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                    />
                   </div>
                   <h3 className="mb-2 text-xl font-bold text-[#102b45]">
                     {car.brand} {car.model}
@@ -172,11 +170,11 @@ export const HomePage = () => {
                   <div className="mb-5 grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <p className="text-xs uppercase tracking-[0.12em] text-slate-500">Horsepower</p>
-                      <p className="font-bold text-[#b66b2b]">{car.horsepower} HP</p>
+                      <p className="font-bold text-[#b66b2b]">{formatSpec(car.horsepower, 'HP')}</p>
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-[0.12em] text-slate-500">Top Speed</p>
-                      <p className="font-bold text-[#315f82]">{car.topSpeed} km/h</p>
+                      <p className="font-bold text-[#315f82]">{formatSpec(car.topSpeed, 'km/h')}</p>
                     </div>
                   </div>
                   <Link

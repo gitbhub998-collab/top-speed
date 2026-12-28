@@ -13,7 +13,7 @@ router.post('/forgot-password', otpRateLimit, forgotPassword);
 router.post('/verify-password-reset-otp', otpRateLimit, verifyPasswordResetOtp);
 router.post('/reset-password', otpRateLimit, resetPassword);
 router.post('/create-admin', adminBootstrapRateLimit, adminBootstrapMiddleware, createAdmin);
-router.post('/update-email', authMiddleware, updateEmail);
+router.post('/update-email', authMiddleware, rateLimit({ windowMs: 15 * 60 * 1000, max: 5 }), updateEmail);
 router.get('/me', authMiddleware, getCurrentUser);
 router.patch('/me', authMiddleware, rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }), updateProfile);
 router.post('/me/avatar', authMiddleware, rateLimit({ windowMs: 15 * 60 * 1000, max: 5 }), uploadAvatar);

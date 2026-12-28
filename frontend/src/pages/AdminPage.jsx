@@ -6,6 +6,7 @@ import { AnimatedCard, PageTransition } from '../components/Animations';
 import { Header, Footer } from '../components/Layout';
 import { Plus, Edit, Trash2, Upload, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { CAR_CATEGORIES } from '../utils/carCategories';
 
 export const AdminPage = () => {
   const { user } = useAuth();
@@ -247,12 +248,9 @@ export const AdminPage = () => {
                         }
                         className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-red-600 focus:outline-none"
                       >
-                        <option>Sedan</option>
-                        <option>SUV</option>
-                        <option>Sports</option>
-                        <option>Hatchback</option>
-                        <option>Coupe</option>
-                        <option>Truck</option>
+                        {CAR_CATEGORIES.map((section) => (
+                          <option key={section}>{section}</option>
+                        ))}
                       </select>
                       <label className="flex items-center gap-3 cursor-pointer">
                         <input

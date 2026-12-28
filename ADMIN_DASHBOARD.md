@@ -25,7 +25,7 @@ Allows you to manage all cars in your showroom inventory without touching code.
   - Engine details (Displacement, Cylinders, Type)
   - Fuel Type (Petrol, Diesel, Hybrid, Electric)
   - Drivetrain (RWD, FWD, AWD, 4WD)
-  - Category (Sedan, SUV, Sports, Hatchback, Coupe, Truck)
+  - Category (Sedan, SUV, Hatchback, Sports, Electric/Hybrid, Luxury, Pickup; legacy Coupe and Truck map to Sports and Pickup)
   - Price in AED
   - Description and Image URL
   - Visibility toggle (show/hide from public site)

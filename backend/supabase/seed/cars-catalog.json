@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "statusDate": "2026-12-28",
+  "note": "Catalog seed. Fields outside the car schema (meta, imageUrl) are not written to the cars table. Sources for every value are in docs/car-sources.md.",
+  "cars": [
+    {
+      "brand": "BYD",
+      "model": "Dolphin Surf",
+      "year": 2026,
+      "category": "Electric/Hybrid",
+      "horsepower": 75,
+      "torque": 135,
+      "fuelType": "Electric",
+      "price": null,
+      "description": "Battery 38.88 kWh (BYD Blade, LFP). WLTP electric range 300 km combined. DC fast charge 30-80% in 30 min. Boot 230 L (930 L with seats folded). Length 3,780 mm, width 1,715 mm, height 1,580 mm, wheelbase 2,500 mm.",
+      "engine": { "type": "Permanent Magnet Synchronous motor" },
+      "imageUrl": null,
+      "meta": {
+        "egyptSold": true,
+        "egyptSoldSource": "https://ellaithy.com.eg/en/?p=61030",
+        "specSource": "https://www.byd.com/material/byd-site/eg/product/brochure/BYD%20Dolphin%20Surf%20-%20Brochure.pdf",
+        "specsRead": "2026-12-28",
+        "specsMissing": ["acceleration", "topSpeed", "drivetrain"],
+        "priceEgp": null,
+        "priceNote": "Not set. Ellaithy (15 Feb 2026) gives a launch price of EGP 849,900 and a listed official price of EGP 949,900 for the 2027 model. The sources disagree, so the price stays empty until the official agent confirms.",
+        "priceSource": "https://ellaithy.com.eg/en/?p=61030",
+        "priceRead": "2026-12-28",
+        "yearNote": "Model year not printed on the brochure. 2026 is the Egypt launch year (Feb 2026). Confirm.",
+        "imageStatus": "placeholder: no permitted image yet"
+      }
+    },
+    {
+      "brand": "BYD",
+      "model": "Sealion 6 EV",
+      "year": 2026,
+      "category": "Electric/Hybrid",
+      "fuelType": "Electric",
+      "price": 1549900,
+      "description": "WLTP range up to 500 km (combined). Battery 87.0 kWh. Boot 552 L, expandable to 1,440 L. 19-inch wheels.",
+      "imageUrl": null,
+      "meta": {
+        "egyptSold": true,
+        "egyptSoldSource": "https://www.byd.com/en-eg/electric-cars/sealion-6",
+        "specSource": "https://www.byd.com/en-eg/electric-cars/sealion-6",
+        "specsRead": "2026-12-28",
+        "specsMissing": ["horsepower", "torque", "acceleration", "topSpeed", "drivetrain"],
+        "priceEgp": 1549900,
+        "priceNote": "February 2026 launch price in Egypt, per a dealer article dated 15 Feb 2026. It is about 10 months old and may have changed. Review before going live.",
+        "priceSource": "https://ellaithy.com.eg/en/?p=61030",
+        "priceRead": "2026-12-28",
+        "yearNote": "Model year not printed on the Egypt page. 2026 is the Egypt launch year (Feb 2026). Confirm.",
+        "imageStatus": "placeholder: BYD media site requires login to download assets"
+      }
+    },
+    {
+      "brand": "BYD",
+      "model": "Sealion 6 DM-i",
+      "year": 2026,
+      "category": "Electric/Hybrid",
+      "acceleration": 5.9,
+      "fuelType": "Plug-in hybrid",
+      "drivetrain": "AWD",
+      "price": 1749900,
+      "description": "Battery 18.3 kWh. Pure-electric range from 70 km. Combined range up to 1,080 km. Fuel use 6.4 L/100 km. Boot 425 L, expandable to 1,440 L. Egypt price is for the DM-i Ultra trim.",
+      "imageUrl": null,
+      "meta": {
+        "egyptSold": true,
+        "egyptSoldSource": "https://www.byd.com/en-eg/hybrid-cars/sealion-6",
+        "specSource": "https://www.byd.com/en-eg/hybrid-cars/sealion-6",
+        "specsRead": "2026-12-28",
+        "specsMissing": ["horsepower", "torque", "topSpeed"],
+        "priceEgp": 1749900,
+        "priceNote": "February 2026 launch price for the DM-i Ultra trim, per a dealer article dated 15 Feb 2026. It is about 10 months old and may have changed. Review before going live.",
+        "priceSource": "https://ellaithy.com.eg/en/?p=61030",
+        "priceRead": "2026-12-28",
+        "yearNote": "Model year not printed on the Egypt page. 2026 is the Egypt launch year (Feb 2026). Confirm.",
+        "imageStatus": "placeholder: BYD media site requires login to download assets"
+      }
+    }
+  ]
+}

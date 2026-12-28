@@ -49,8 +49,10 @@ apiClient.interceptors.response.use(
 );
 
 export const carService = {
-  getAllCars: () => apiClient.get('/cars'),
-  getAllCarsIncludingHidden: () => apiClient.get('/cars?includeHidden=true'),
+  // params: { category, q, brand, sort, limit, offset } (see backend carController.getAllCars)
+  getAllCars: (params = {}) => apiClient.get('/cars', { params }),
+  getAllCarsIncludingHidden: (params = {}) => apiClient.get('/cars', { params: { includeHidden: 'true', limit: 200, ...params } }),
+  getCarBrands: () => apiClient.get('/cars/brands'),
   getCarById: (id) => apiClient.get(`/cars/${id}`),
   createCar: (data) => apiClient.post('/cars', data),
   updateCar: (id, data) => apiClient.put(`/cars/${id}`, data),

@@ -13,7 +13,7 @@ test('adds _id alias and fills missing values from seed fallback', () => {
     drivetrain: 'AWD',
     acceleration: 3.9,
     topSpeed: 250,
-    category: 'Coupe',
+    category: 'Sports',
     price: 3500000,
     imageUrl: '/images/cars/bmw-m4.jpg',
     description: 'BMW M4',
